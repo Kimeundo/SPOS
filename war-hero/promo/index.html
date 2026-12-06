@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>전쟁히어로 — 우리 동네에서 세계까지</title>
+<meta name="description" content="실제 위성지도 위, 우리 동네 한 개 동에서 출격해 구·시도·대한민국·세계로 영토를 넓히는 실시간 땅따먹기 전쟁 게임. 설치 없이 브라우저에서 바로.">
+<meta property="og:title" content="전쟁히어로 — 우리 동네에서 세계까지">
+<meta property="og:description" content="진짜 위성지도 위에서 우리 동네부터 점령하라. 동 → 구 → 시·도 → 세계, 4단계 실시간 전장.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080a'/%3E%3Cpath d='M18 50V14l28 10-28 10' fill='%23ffc23d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="preload" as="image" href="img/dong.jpg" media="(min-width:701px)">
+<link rel="preload" as="image" href="img/dong-m.jpg" media="(max-width:700px)">
+<style>
+html,body{background:#05080a}
+:root{
+  --night:#05080a;
+  --ink:#eef4f1;
+  --muted:rgba(238,244,241,.72);
+  --dim:rgba(238,244,241,.46);
+  --line:rgba(190,224,212,.16);
+  --hero:#ffc23d;
+  --hero-ink:#1c1300;
+  --f-display:"Black Han Sans",sans-serif;
+  --f-ui:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --f-tag:"Chakra Petch","IBM Plex Sans KR",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+::selection{background:rgba(255,194,61,.32)}
+a{color:inherit}
+img{display:block}
+:focus-visible{outline:2px solid var(--hero);outline-offset:3px;border-radius:999px}
+
+/* ── 상단 내비 ── */
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(20px,4vw,56px);pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav::before{content:"";position:absolute;inset:0 0 -36px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,10,.92) 0%,rgba(5,8,10,.6) 55%,rgba(5,8,10,0) 100%)}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none}
+.brand b{font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:-.01em;color:var(--hero);text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.brand small{font-family:var(--f-tag);font-size:10px;letter-spacing:.28em;color:var(--dim)}
+.links{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(8,13,15,.55);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.links a{padding:8px 16px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:var(--muted);transition:color .2s,background .2s}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.links a.cta{background:var(--hero);color:var(--hero-ink);font-weight:600}
+.links a.cta:hover{background:#ffd36e}
+
+/* ── 버튼 ── */
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:8px 8px 8px 28px;border-radius:999px;font-size:16px;font-weight:600;text-decoration:none;transition:transform .2s var(--ease),background .2s}
+.btn:active{transform:scale(.97)}
+.btn .arr{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;transition:transform .3s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+.btn.primary{background:var(--hero);color:var(--hero-ink);box-shadow:0 10px 40px rgba(255,194,61,.22)}
+.btn.primary:hover{background:#ffd36e}
+.btn.primary .arr{background:var(--hero-ink);color:var(--hero)}
+.btn.ghost{padding:8px 24px;color:var(--ink);background:rgba(8,13,15,.5);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.btn svg{width:18px;height:18px}
+
+/* ── 스크롤 트랙: 위성 카메라가 동 → 세계로 물러난다 ── */
+.track{position:relative;height:560vh}
+.scene{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--night)}
+.layer{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.layer:first-child{opacity:1}
+.layer img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(5,8,10,.55) 0%,rgba(5,8,10,0) 22%,rgba(5,8,10,0) 62%,rgba(5,8,10,.9) 100%),
+    linear-gradient(90deg,rgba(5,8,10,.78) 0%,rgba(5,8,10,.35) 38%,rgba(5,8,10,0) 60%),
+    radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(5,8,10,.7) 100%)}
+.grain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 화면 테두리 계기판 */
+.hudline{position:absolute;z-index:3;font-family:var(--f-tag);font-size:11px;font-weight:500;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.hudline.bl{left:clamp(20px,4vw,56px);bottom:28px}
+.hudline.br{right:clamp(20px,4vw,56px);bottom:28px;text-align:right}
+.hudline b{color:var(--hero);font-weight:600}
+.rail{position:absolute;z-index:3;right:clamp(20px,4vw,56px);top:50%;transform:translateY(-50%);display:grid;gap:14px}
+.rail span{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-family:var(--f-tag);font-size:11px;letter-spacing:.2em;color:var(--dim);transition:color .4s}
+.rail span::after{content:"";width:18px;height:2px;border-radius:2px;background:currentColor;transition:width .4s var(--ease)}
+.rail span.on{color:var(--hero)}
+.rail span.on::after{width:36px}
+
+/* 스크롤 콘텐츠 */
+.content{position:absolute;inset:0;z-index:4;pointer-events:none}
+.content a{pointer-events:auto}
+.intro{position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,4vw,56px) clamp(72px,12vh,120px)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--f-tag);font-size:12px;font-weight:600;letter-spacing:.3em;color:var(--hero);text-transform:uppercase}
+.eyebrow::before{content:"";width:32px;height:1px;background:currentColor}
+h1{margin:22px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(56px,9.4vw,152px);line-height:.98;letter-spacing:-.02em;text-shadow:0 16px 38px rgba(0,0,0,.45)}
+h1 span{display:block;white-space:nowrap}
+h1 .mute{color:rgba(238,244,241,.5)}
+.lede{max-width:30rem;margin:26px 0 0;font-size:clamp(16px,1.3vw,18px);color:var(--muted);text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.scrollhint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-family:var(--f-tag);font-size:10px;letter-spacing:.3em;color:var(--dim)}
+
+.stage{position:absolute;width:min(420px,calc(100% - 40px));padding:0}
+.stage.l{left:clamp(20px,6vw,96px)}
+.stage.r{right:clamp(84px,9vw,150px);text-align:left}
+.stage .no{font-family:var(--f-tag);font-size:12px;font-weight:600;letter-spacing:.3em;color:var(--hero)}
+.stage h2{margin:10px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(40px,4.6vw,68px);line-height:1;letter-spacing:-.01em;text-shadow:0 12px 32px rgba(0,0,0,.6)}
+.stage p{margin:16px 0 0;font-size:16px;color:var(--muted);text-shadow:0 2px 16px rgba(0,0,0,.75)}
+.stage dl{display:flex;gap:28px;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.stage dt{font-family:var(--f-tag);font-size:10px;letter-spacing:.24em;color:var(--dim)}
+.stage dd{margin:4px 0 0;font-family:var(--f-tag);font-size:26px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stage .card{padding:28px;border-radius:24px;background:rgba(5,8,10,.62);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+
+/* ── 트랙 이후 ── */
+.after{position:relative;z-index:5;margin-top:-30vh;padding:30vh clamp(20px,4vw,56px) 0;background:linear-gradient(180deg,rgba(5,8,10,0),var(--night) 30vh)}
+.wrap{max-width:1180px;margin:0 auto}
+.sec-head{display:grid;grid-template-columns:1fr minmax(240px,340px);gap:40px;align-items:end;padding-bottom:40px;border-bottom:1px solid var(--line)}
+.sec-head h2{margin:14px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(40px,5.4vw,80px);line-height:1;letter-spacing:-.01em}
+.sec-head h2 .mute{color:rgba(238,244,241,.42)}
+.sec-head p{margin:0;color:var(--muted);font-size:15px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.feat{padding:36px 28px 40px 0;border-bottom:1px solid var(--line)}
+.feat+.feat{padding-left:28px;border-left:1px solid var(--line)}
+.feat svg{width:28px;height:28px;color:var(--hero)}
+.feat h3{margin:22px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.feat p{margin:10px 0 0;font-size:14.5px;color:var(--muted);max-width:32ch}
+
+.final{position:relative;margin:clamp(96px,14vw,176px) 0 0;padding:clamp(56px,8vw,104px) clamp(24px,5vw,72px);border-radius:40px;overflow:hidden;background:#0b1215;border:1px solid var(--line);isolation:isolate}
+.final img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;opacity:.42;z-index:-2}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05080a 0%,rgba(5,8,10,.86) 42%,rgba(5,8,10,.2) 100%)}
+.final h2{margin:16px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(44px,6.4vw,96px);line-height:.98;letter-spacing:-.015em}
+.final p{max-width:28rem;margin:20px 0 0;color:var(--muted)}
+.final .actions{margin-top:34px}
+
+footer{max-width:1180px;margin:0 auto;padding:56px 0 max(40px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+footer p{margin:0;max-width:64ch}
+
+/* 등장 연출 */
+.rise{opacity:0;transform:translateY(26px);filter:blur(8px);animation:rise .9s var(--ease) forwards}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+.d1{animation-delay:.1s}.d2{animation-delay:.22s}.d3{animation-delay:.36s}.d4{animation-delay:.5s}.d5{animation-delay:.64s}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .feats{grid-template-columns:1fr 1fr}
+  .feat:nth-child(3){padding-left:0;border-left:0}
+  .sec-head{grid-template-columns:1fr;gap:18px}
+}
+@media (max-width:700px){
+  .links a:not(.cta){display:none}
+  .brand small{display:none}
+  .rail{display:none}
+  .hudline.br{display:none}
+  .stage.l,.stage.r{left:20px;right:20px;width:auto}
+  .stage .card{padding:22px}
+  h1{font-size:clamp(48px,15vw,72px)}
+  h1 span{white-space:normal}
+  .actions .btn{flex:1 1 100%;justify-content:space-between}
+  .actions .btn.ghost{justify-content:center}
+  .feats{grid-template-columns:1fr}
+  .feat,.feat+.feat{padding:28px 0;border-left:0}
+  .final{border-radius:28px}
+  .final::before{background:linear-gradient(180deg,rgba(5,8,10,.55),#05080a 75%)}
+  .scrollhint{display:none}
+  .scene::after{background:
+    linear-gradient(180deg,rgba(5,8,10,.5) 0%,rgba(5,8,10,0) 18%,rgba(5,8,10,.25) 36%,rgba(5,8,10,.82) 62%,rgba(5,8,10,.95) 100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rise{animation:none;opacity:1;transform:none;filter:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="주 메뉴">
+  <a class="brand" href="#top" aria-label="전쟁히어로 처음으로"><b>전쟁히어로</b><small>WAR HERO · LIVE CONQUEST</small></a>
+  <div class="links">
+    <a href="#stages">전장</a>
+    <a href="#features">작전</a>
+    <a class="cta" href="../">지금 출격</a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="track" id="track" aria-label="4단계 전장 소개">
+    <div class="scene" aria-hidden="true">
+      <div class="layer" style="--pos:38% 46%"><picture><source media="(max-width:700px)" srcset="img/dong-m.jpg"><img src="img/dong.jpg" alt="" width="1920" height="1080" fetchpriority="high"></picture></div>
+      <div class="layer" style="--pos:66% 52%"><picture><source media="(max-width:700px)" srcset="img/sgg-m.jpg"><img src="img/sgg.jpg" alt="" width="1920" height="1080" loading="lazy"></picture></div>
+      <div class="layer" style="--pos:44% 62%"><picture><source media="(max-width:700px)" srcset="img/sido-m.jpg"><img src="img/sido.jpg" alt="" width="1920" height="1080" loading="lazy"></picture></div>
+      <div class="layer" style="--pos:66% 60%"><picture><source media="(max-width:700px)" srcset="img/world-m.jpg"><img src="img/world.jpg" alt="" width="1920" height="1080" loading="lazy"></picture></div>
+      <div class="grain"></div>
+      <div class="rail"><span data-i="0">01 동</span><span data-i="1">02 구</span><span data-i="2">03 시·도</span><span data-i="3">04 세계</span></div>
+      <div class="hudline bl">ALT <b id="alt">0.8</b> KM · <span id="where">서울 강남구</span></div>
+      <div class="hudline br">SENTINEL-2 · LIVE THEATER</div>
+    </div>
+
+    <div class="content">
+      <div class="intro">
+        <div class="eyebrow rise d1">실시간 땅따먹기 전쟁</div>
+        <h1><span class="rise d2">우리 동네에서</span><span class="rise d3"><span class="mute">세계까지.</span></span></h1>
+        <p class="lede rise d4">진짜 위성지도 위, 내가 사는 동 하나에서 출격합니다. 옆 동을 점령하고, 구를 평정하고, 대한민국을 통일한 뒤 세계로 나가세요.</p>
+        <div class="actions rise d5">
+          <a class="btn primary" href="../">지금 출격 <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="btn ghost" href="#stages">전장 둘러보기</a>
+        </div>
+        <div class="scrollhint">SCROLL · 고도 상승</div>
+      </div>
+
+      <article class="stage l" id="stages" style="top:118vh">
+        <div class="card">
+          <div class="no">STAGE 01 · 동 점령전</div>
+          <h2>골목부터<br>내 땅으로.</h2>
+          <p>출격한 시·군·구의 행정동이 첫 전장입니다. 맞닿은 동을 눌러 병력을 투입하면 승률이 실시간으로 계산됩니다.</p>
+          <dl><div><dt>단위</dt><dd>행정동</dd></div><div><dt>상대</dt><dd>동 자경단</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="stage r" style="top:226vh">
+        <div class="card">
+          <div class="no">STAGE 02 · 시·군·구 평정전</div>
+          <h2>구 경계를<br>넘어라.</h2>
+          <p>소속 시·도의 모든 구가 방위군을 세웁니다. 서울이라면 25개 구가 동시에 움직입니다.</p>
+          <dl><div><dt>단위</dt><dd>시·군·구</dd></div><div><dt>상대</dt><dd>구 방위군</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="stage l" style="top:334vh">
+        <div class="card">
+          <div class="no">STAGE 03 · 대한민국 통일전</div>
+          <h2>17개 시·도,<br>하나의 깃발.</h2>
+          <p>섬은 해상 항로로 이어지고, 바다를 건너는 공격은 수비가 20% 더 단단합니다. 제주까지 가는 길을 계산하세요.</p>
+          <dl><div><dt>단위</dt><dd>시·도 17</dd></div><div><dt>상대</dt><dd>시·도 군단</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="stage r" style="top:442vh">
+        <div class="card">
+          <div class="no">STAGE 04 · 세계 정복전</div>
+          <h2>이제,<br>지구 전체.</h2>
+          <p>183개국 지도 위에서 미국·중국·러시아·일본 등 12개 열강이 서로 싸우며 영토를 넓힙니다. 그 틈을 파고드세요.</p>
+          <dl><div><dt>국가</dt><dd>183</dd></div><div><dt>열강</dt><dd>12</dd></div></dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="after" id="features">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div>
+          <div class="eyebrow">작전 개요</div>
+          <h2>클릭 한 번이 아니라<br><span class="mute">판단 한 번으로 이깁니다.</span></h2>
+        </div>
+        <p>AI 세력은 내가 멈춰도 싸웁니다. 언제 치고, 무엇을 키우고, 어디를 버릴지 정하는 게임입니다.</p>
+      </header>
+      <div class="feats">
+        <div class="feat reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
+          <h3>진짜 위성지도</h3>
+          <p>Sentinel-2 위성영상과 실제 행정경계 위에서 싸웁니다. 내가 아는 동네가 그대로 전장이 됩니다.</p>
+        </div>
+        <div class="feat reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>
+          <h3>실시간 AI 세력</h3>
+          <p>경쟁 세력도 동시에 서로를 공격합니다. 전황 탭에서 세력별 점유율을 보며 틈을 노리세요.</p>
+        </div>
+        <div class="feat reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+          <h3>군자금과 특수 작전</h3>
+          <p>공격·방어·생산을 강화하고, 정밀 폭격과 총동원령으로 판을 뒤집습니다.</p>
+        </div>
+        <div class="feat reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 6h3a3 3 0 01-3 4M7 6H4a3 3 0 003 4"/></svg>
+          <h3>지휘관 랭킹</h3>
+          <p>점수는 전체 랭킹에 오릅니다. 진행 상황은 브라우저에 자동 저장되어 언제든 이어서 합니다.</p>
+        </div>
+      </div>
+
+      <section class="final reveal" aria-labelledby="final-h">
+        <img src="img/sgg.jpg" alt="" loading="lazy" width="1920" height="1080">
+        <div class="eyebrow">설치 없음 · 무료 · 브라우저에서 바로</div>
+        <h2 id="final-h">당신의 동네는<br>누가 지키나요?</h2>
+        <p>시·도와 동만 고르면 바로 출격합니다. 친구에게 링크를 보내 같은 랭킹에서 겨뤄 보세요.</p>
+        <div class="actions">
+          <a class="btn primary" href="../">지금 출격 <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="btn ghost" href="#" id="shareBtn">링크 공유하기</a>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>위성영상: Sentinel-2 cloudless 2016 © EOX IT Services GmbH (CC BY 4.0, 수정된 Copernicus Sentinel 데이터) · 경계: 통계청 SGIS 행정동(공공누리 제1유형), vuski/admdongkor (CC BY 4.0), Natural Earth</p>
+      <p>© 전쟁히어로</p>
+    </footer>
+  </section>
+</main>
+
+<script>
+(() => {
+  const track = document.getElementById('track');
+  const layers = [...document.querySelectorAll('.layer')];
+  const rail = [...document.querySelectorAll('.rail span')];
+  const alt = document.getElementById('alt');
+  const where = document.getElementById('where');
+  const PLACES = ['서울 강남구', '서울특별시', '대한민국', '지구'];
+  const ALTS = [0.8, 34, 620, 12000];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = layers.length;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = (t) => t * t * (3 - 2 * t);
+  let target = 0, cur = 0, raf = 0, lastIdx = -1;
+
+  // 각 전장 카드가 화면 가운데쯤 올 때 그 전장이 정확히 화면을 차지하도록, 카드 위치를 기준점으로 쓴다.
+  const cards = [...document.querySelectorAll('.stage')];
+  let anchors = [];
+  function layout() {
+    const base = track.getBoundingClientRect().top + scrollY;
+    anchors = cards.map((c) => c.getBoundingClientRect().top + scrollY - base - innerHeight * 0.3);
+  }
+  function measure() {
+    const y = scrollY - (track.getBoundingClientRect().top + scrollY);
+    let v = 0;
+    if (y >= anchors[N - 1]) v = N - 1;
+    else for (let i = 0; i < N - 1; i++) if (y < anchors[i + 1]) { v = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i])); break; }
+    target = v / (N - 1);
+  }
+
+  function paint(p) {
+    // 각 전장이 트랙의 1/4을 차지한다. 경계 ±0.16 구간에서 다음 전장으로 교차하며 카메라가 물러난다.
+    const s = p * (N - 1);
+    const F = 0.2;
+    layers.forEach((el, i) => {
+      const fadeIn = i === 0 ? 1 : ease(clamp((s - (i - 0.5 - F)) / (2 * F)));
+      const fadeOut = i === N - 1 ? 0 : ease(clamp((s - (i + 0.5 - F)) / (2 * F)));
+      const op = fadeIn * (1 - fadeOut);
+      // 들어올 때 1.22 → 1, 머무는 동안 1 → 0.94, 나갈 때 0.94 → 0.72
+      const local = clamp((s - i + 0.5 + F) / (1 + 2 * F));
+      let sc = 1.22 - 0.22 * ease(clamp(local / 0.35)) - 0.06 * clamp((local - 0.35) / 0.65);
+      sc -= 0.22 * fadeOut;
+      el.style.opacity = op.toFixed(3);
+      el.style.transform = `scale(${sc.toFixed(4)})`;
+    });
+    const idx = Math.min(N - 1, Math.round(s));
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      rail.forEach((r, i) => r.classList.toggle('on', i === idx));
+      where.textContent = PLACES[idx];
+    }
+    // 고도 표시는 전장 사이를 로그 보간
+    const k = clamp(s, 0, N - 1), a = Math.floor(k), b = Math.min(N - 1, a + 1), t = k - a;
+    const h = Math.exp(Math.log(ALTS[a]) * (1 - t) + Math.log(ALTS[b]) * t);
+    alt.textContent = h < 10 ? h.toFixed(1) : Math.round(h).toLocaleString('ko-KR');
+  }
+
+  function loop() {
+    cur = reduce ? target : cur + (target - cur) * 0.14;
+    paint(cur);
+    raf = Math.abs(target - cur) > 0.0005 ? requestAnimationFrame(loop) : 0;
+  }
+  function kick() { measure(); if (!raf) raf = requestAnimationFrame(loop); }
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', () => { layout(); kick(); });
+  layout(); measure(); cur = target; paint(cur);
+
+  // 스크롤 등장
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 0.08}s`; io.observe(el); });
+
+  // 공유
+  const share = document.getElementById('shareBtn');
+  share.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const url = new URL('../', location.href).href;
+    const data = { title: '전쟁히어로', text: '우리 동네에서 세계까지, 위성지도 땅따먹기 전쟁. 같이 하자!', url };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(url); share.textContent = '링크를 복사했어요'; setTimeout(() => (share.textContent = '링크 공유하기'), 2200); }
+    } catch { /* 공유 취소 */ }
+  });
+})();
+</script>
+</body>
+</html>
