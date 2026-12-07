@@ -4,18 +4,31 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>まちAIオフィス | かんたん行政サポート</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
+    /* Direction
+       Product: 市民が困りごとを書くと、書式・担当課・直通番号を案内する自治体窓口の支援デモ
+       Character: 落ち着いた、正確、少し温かい
+       World: 市役所の窓口カウンター、受付票、朱肉の受付印
+       Moment: 担当課が書かれた受付票（紙の質感＋朱の受付印）
+       Signature: 朱の受付印。受付票の上だけに使う */
     :root {
-      --bg: #f7f9fc;
+      --bg: #f6f4ef;
       --card: #ffffff;
-      --text: #172033;
-      --sub: #667085;
-      --line: #dfe5ee;
-      --blue: #2563eb;
-      --blue-soft: #eaf2ff;
-      --green: #16a34a;
-      --shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Segoe UI", sans-serif;
+      --raised: #f1eee7;
+      --paper: #fdfbf6;
+      --text: #1f1b16;
+      --sub: #5e554a;
+      --muted: #766d61;
+      --line: rgba(31, 27, 22, .10);
+      --line-strong: rgba(31, 27, 22, .16);
+      --shu: #b23c26;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);
+      --shadow-float: 0 8px 24px rgba(31, 27, 22, .08);
+      font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -25,270 +38,273 @@
       color: var(--text);
       background: var(--bg);
       line-height: 1.7;
+      line-break: strict;
+      font-variant-numeric: tabular-nums;
     }
 
-    button, input, textarea, select { font: inherit; }
+    button, input, textarea, select { font: inherit; color: inherit; }
     button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--shu); outline-offset: 2px; }
 
-    .wrap {
-      width: min(1040px, calc(100% - 32px));
-      margin: 0 auto;
-    }
+    .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--line);
-    }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
 
-    .nav {
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
+    /* Header */
+    header { border-bottom: 1px solid var(--line); }
+    .nav { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .logo { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a { color: var(--sub); text-decoration: none; font-size: 14px; transition: color 150ms var(--ease); }
+    .nav-links a:hover { color: var(--text); }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      letter-spacing: .02em;
-    }
-
-    .logo-mark {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      background: var(--blue);
-      border-radius: 8px;
-      font-size: .9rem;
-    }
-
-    .nav a {
-      color: var(--sub);
-      text-decoration: none;
-      margin-left: 18px;
-      font-size: .92rem;
-    }
-
+    /* Hero */
     .hero {
-      padding: 54px 0 34px;
-      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+      gap: 64px;
+      align-items: center;
+      padding: 80px 0 64px;
     }
-
-    .eyebrow {
-      display: inline-block;
-      margin-bottom: 14px;
-      padding: 4px 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--blue);
-      background: #fff;
-      font-size: .9rem;
-      font-weight: 700;
-    }
-
+    .kicker { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
     h1 {
       margin: 0;
-      font-size: clamp(2.1rem, 5vw, 4rem);
-      line-height: 1.2;
-      letter-spacing: -.04em;
+      font-size: clamp(36px, 4.6vw, 56px);
+      line-height: 1.22;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      text-wrap: balance;
     }
-
-    .lead {
-      max-width: 720px;
-      margin: 18px auto 0;
-      color: var(--sub);
-      font-size: 1.05rem;
-    }
+    h1 .nb { display: inline-block; }
+    .lead { max-width: 34rem; margin: 20px 0 0; color: var(--sub); font-size: 17px; line-height: 1.8; }
 
     .search-box {
-      max-width: 760px;
-      margin: 30px auto 0;
-      padding: 8px;
+      max-width: 560px;
+      margin-top: 32px;
+      padding: 6px;
       display: grid;
-      grid-template-columns: 1fr 48px 48px;
-      gap: 8px;
-      background: #fff;
-      border: 1px solid var(--line);
+      grid-template-columns: 1fr 44px 44px;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
       border-radius: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 150ms var(--ease);
     }
-
-    .search-box input {
-      min-width: 0;
-      border: 0;
-      outline: 0;
-      padding: 0 12px;
-      color: var(--text);
-    }
+    .search-box:focus-within { border-color: var(--text); }
+    .search-box input { min-width: 0; border: 0; outline: 0; padding: 0 12px; background: transparent; font-size: 15px; }
+    .search-box input::placeholder { color: var(--muted); }
 
     .icon-button {
-      width: 48px;
-      height: 48px;
-      border: 0;
-      border-radius: 10px;
-      color: #fff;
-      background: var(--blue);
-      font-size: 1.05rem;
-    }
-
-    .icon-button.phone { background: var(--green); }
-
-    .quick-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .pill-button {
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 9px 14px;
-      color: var(--text);
-      background: #fff;
-      font-weight: 700;
-    }
-
-    .main-grid {
+      height: 44px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      padding: 24px 0 52px;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      transition: background-color 150ms var(--ease), transform 120ms var(--ease);
     }
+    .icon-button:active, .btn:active, .chip:active { transform: scale(.97); }
+    .icon-button.go { color: #fff; background: var(--text); }
+    .icon-button.go:hover { background: #3a332b; }
+    .icon-button.call { color: var(--text); background: var(--raised); border-color: var(--line); }
+    .icon-button.call:hover { background: #e8e3d9; }
+
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+    .chips-label { margin-right: 4px; color: var(--muted); font-size: 13px; }
+    .chip {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--sub);
+      font-size: 14px;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .chip:hover { background: var(--card); color: var(--text); }
+    .chip[aria-pressed="true"] { background: var(--card); color: var(--text); border-color: var(--line-strong); }
+
+    /* The moment: 受付票 */
+    .ticket {
+      position: relative;
+      padding: 28px 28px 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: var(--shadow-float);
+      transform: rotate(-1deg);
+    }
+    .ticket::before {
+      content: "";
+      position: absolute;
+      left: 20px; right: 20px; top: 0;
+      border-top: 2px dashed var(--line-strong);
+    }
+    .ticket-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .ticket-title { font-size: 15px; font-weight: 700; letter-spacing: .2em; }
+    .ticket-no { color: var(--muted); font-size: 13px; }
+    .ticket-no b { color: var(--text); font-size: 20px; font-weight: 500; margin-left: 4px; }
+    .ticket dl { margin: 20px 0 0; display: grid; grid-template-columns: 72px 1fr; row-gap: 12px; column-gap: 16px; }
+    .ticket dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+    .ticket dd { margin: 0; }
+    .ticket .dept { font-size: 24px; font-weight: 700; line-height: 1.3; }
+    .ticket .tel { font-size: 22px; font-weight: 500; letter-spacing: .02em; }
+    .ticket .reason { color: var(--sub); font-size: 14px; }
+    .ticket-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .ticket-date { color: var(--muted); font-size: 13px; }
+
+    .stamp {
+      width: 76px; height: 76px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 0;
+      border: 2px solid var(--shu);
+      border-radius: 50%;
+      color: var(--shu);
+      line-height: 1.15;
+      text-align: center;
+      transform: rotate(-8deg);
+      opacity: .88;
+      mix-blend-mode: multiply;
+    }
+    .stamp span { font-size: 11px; }
+    .stamp strong { font-size: 15px; font-weight: 700; padding: 2px 0; border-top: 1px solid var(--shu); border-bottom: 1px solid var(--shu); margin: 2px 0; }
+    .stamp.sm { width: 60px; height: 60px; }
+    .stamp.sm strong { font-size: 13px; }
+    .stamp.sm span { font-size: 10px; }
+    .stamp.pop { animation: stamp 320ms var(--ease); }
+    @keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.12); } to { opacity: .88; transform: rotate(-8deg) scale(1); } }
+
+    /* Sections */
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; padding: 0 0 80px; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-12 { grid-column: 1 / -1; }
 
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
     }
+    .card h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; }
+    .card .desc { margin: 8px 0 0; color: var(--sub); font-size: 14px; }
 
-    .card h2, .card h3 {
-      margin: 0 0 12px;
-      line-height: 1.35;
-    }
-
-    .card p {
-      margin: 0;
-      color: var(--sub);
-    }
-
-    .wide { grid-column: 1 / -1; }
-
-    .form-row {
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    textarea, select, input[type="text"] {
+    .form-row { display: grid; gap: 12px; margin-top: 20px; }
+    textarea, input[type="text"] {
       width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
       padding: 12px;
-      background: #fff;
-      color: var(--text);
+      background: var(--card);
       outline: none;
+      font-size: 15px;
+      transition: border-color 150ms var(--ease);
     }
+    textarea:focus, input[type="text"]:focus { border-color: var(--text); }
+    textarea { min-height: 104px; resize: vertical; }
 
-    textarea { min-height: 112px; resize: vertical; }
-
-    .primary {
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 16px;
-      color: #fff;
-      background: var(--blue);
-      font-weight: 800;
+    .btn {
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: background-color 150ms var(--ease), transform 120ms var(--ease);
     }
+    .btn.primary { color: #fff; background: var(--text); }
+    .btn.primary:hover { background: #3a332b; }
+    .btn.secondary { color: var(--text); background: var(--raised); border-color: var(--line); }
+    .btn.secondary:hover { background: #e8e3d9; }
+    .form-row .btn { justify-self: start; }
 
-    .result {
-      min-height: 130px;
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--blue-soft);
-      color: #183b78;
-      white-space: pre-line;
-      font-weight: 700;
+    /* 受付書（案）: small paper slip */
+    .slip {
+      position: relative;
+      margin-top: 20px;
+      padding: 20px 96px 20px 20px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
     }
+    .slip-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+    .slip dl { margin: 0; display: grid; grid-template-columns: 48px 1fr; row-gap: 8px; column-gap: 12px; font-size: 14px; }
+    .slip dt { color: var(--muted); }
+    .slip dd { margin: 0; }
+    .slip .steps { color: var(--sub); }
+    .slip .stamp { position: absolute; right: 20px; top: 20px; }
 
     .officer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      background: #f8fafc;
-    }
-
-    .officer-name { font-weight: 800; }
-    .officer-phone { color: var(--sub); }
-
-    .feature-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .feature {
+      margin-top: 20px;
       padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fff;
+      border-radius: 10px;
+      background: var(--raised);
     }
+    .officer-name { font-size: 17px; font-weight: 700; }
+    .officer-phone { color: var(--sub); font-size: 14px; }
+    .officer-reason { margin: 16px 0 0; color: var(--sub); font-size: 14px; }
 
-    .feature strong { display: block; margin-bottom: 6px; }
-    .feature span { color: var(--sub); font-size: .92rem; }
+    .feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .feature { display: grid; grid-template-columns: 18px 1fr; column-gap: 12px; padding: 20px 24px 20px 0; border-bottom: 1px solid var(--line); }
+    .feature .icon { margin-top: 4px; color: var(--muted); }
+    .feature strong { display: block; font-size: 15px; font-weight: 500; }
+    .feature span { color: var(--sub); font-size: 14px; }
 
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 14px;
-      overflow: hidden;
-      border-radius: 12px;
+    .prompt-out { margin: 20px 0 0; padding: 4px 0 4px 16px; border-left: 2px solid var(--line-strong); color: var(--sub); font-size: 14px; }
+
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+    .data-table th, .data-table td { padding: 12px 12px 12px 0; text-align: left; border-bottom: 1px solid var(--line); }
+    .data-table th { color: var(--muted); font-weight: 400; font-size: 13px; }
+    .data-table tbody tr:last-child td { border-bottom: 0; }
+    .tag { display: inline-block; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--sub); font-size: 12px; line-height: 20px; }
+
+    footer { padding: 32px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 48px; padding: 48px 0; }
+      .ticket { transform: none; }
+      .span-7, .span-5 { grid-column: 1 / -1; }
+      .feature-list { grid-template-columns: 1fr 1fr; }
     }
-
-    .data-table th, .data-table td {
-      border-bottom: 1px solid var(--line);
-      padding: 12px;
-      text-align: left;
-      font-size: .94rem;
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 32px); }
+      .nav-links { display: none; }
+      .lead { font-size: 16px; }
+      .card { padding: 20px; }
+      .ticket { padding: 24px 20px 20px; }
+      .feature-list { grid-template-columns: 1fr; }
+      .slip { padding-right: 20px; }
+      .slip .stamp { position: static; margin-top: 16px; }
     }
-
-    .data-table th { background: #f1f5f9; }
-    .data-table tr:last-child td { border-bottom: 0; }
-
-    footer {
-      padding: 28px 0 40px;
-      color: var(--sub);
-      text-align: center;
-      border-top: 1px solid var(--line);
-      background: #fff;
-    }
-
-    @media (max-width: 760px) {
-      .nav a { display: none; }
-      .main-grid, .feature-list { grid-template-columns: 1fr; }
-      .search-box { grid-template-columns: 1fr 48px 48px; }
-      .card { padding: 18px; }
-    }
+    @media (prefers-reduced-motion: reduce) { .stamp.pop { animation: none; } }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  </svg>
+
   <header>
     <nav class="wrap nav" aria-label="サイトナビゲーション">
-      <div class="logo"><span class="logo-mark">AI</span><span>まちAIオフィス</span></div>
-      <div>
+      <div class="logo">まちAIオフィス</div>
+      <div class="nav-links">
         <a href="#forms">書式</a>
         <a href="#officer">担当者</a>
         <a href="#data">データ統合</a>
@@ -298,125 +314,173 @@
 
   <main>
     <section class="wrap hero">
-      <span class="eyebrow">行政窓口を、もっとわかりやすく。</span>
-      <h1>書くだけで、<br>担当者と書式が見つかる。</h1>
-      <p class="lead">民願内容を入力すると、AIオフィスが申請書の下書き、担当部署、電話連絡先、画像生成プロンプト、部門別行政データの統合案までシンプルに整理します。</p>
-      <div class="search-box" role="search">
-        <input id="quickSearch" aria-label="民願検索" placeholder="例：道路破損、不法投棄、補助金、高齢者支援" />
-        <button class="icon-button" type="button" aria-label="検索" onclick="findOfficer()">🔍</button>
-        <button class="icon-button phone" type="button" aria-label="電話" onclick="callOfficer()">☎</button>
+      <div>
+        <p class="kicker">行政窓口を、もっとわかりやすく</p>
+        <h1>書くだけで、<br><span class="nb">担当者と書式が</span><span class="nb">見つかる</span></h1>
+        <p class="lead">困りごとを入力すると、申請書の下書き、担当部署と直通番号、案内画像のプロンプト、部門別データの統合案までを整理します。</p>
+        <div class="search-box" role="search">
+          <input id="quickSearch" aria-label="民願検索" placeholder="道路破損、不法投棄、補助金など" />
+          <button class="icon-button go" type="button" aria-label="担当課を検索" onclick="findOfficer()"><svg class="icon"><use href="#i-search"/></svg></button>
+          <button class="icon-button call" type="button" aria-label="担当者に電話" onclick="callOfficer()"><svg class="icon"><use href="#i-phone"/></svg></button>
+        </div>
+        <div class="chips">
+          <span class="chips-label">よくある相談</span>
+          <button class="chip" type="button" onclick="setSample('道路')">道路</button>
+          <button class="chip" type="button" onclick="setSample('環境')">環境</button>
+          <button class="chip" type="button" onclick="setSample('補助金')">補助金</button>
+          <button class="chip" type="button" onclick="setSample('福祉')">福祉</button>
+        </div>
       </div>
-      <div class="quick-actions">
-        <button class="pill-button" type="button" onclick="setSample('道路')">道路</button>
-        <button class="pill-button" type="button" onclick="setSample('環境')">環境</button>
-        <button class="pill-button" type="button" onclick="setSample('補助金')">補助金</button>
-        <button class="pill-button" type="button" onclick="setSample('福祉')">福祉</button>
-      </div>
+
+      <aside class="ticket" aria-label="受付票">
+        <div class="ticket-head">
+          <span class="ticket-title">受付票</span>
+          <span class="ticket-no">No.<b id="tNo">0412</b></span>
+        </div>
+        <dl>
+          <dt>担当課</dt><dd class="dept" id="tDept">環境美化課</dd>
+          <dt>担当者</dt><dd id="tPerson">田中</dd>
+          <dt>直通</dt><dd class="tel" id="tTel">062-120-4412</dd>
+          <dt>理由</dt><dd class="reason" id="tReason">不法投棄・清掃関連のため、環境美化課が一次担当です。</dd>
+        </dl>
+        <div class="ticket-foot">
+          <span class="ticket-date" id="tDate"></span>
+          <div class="stamp" id="tStamp"><span>受付</span><strong id="tStampDept">環境美化</strong><span id="tStampDate"></span></div>
+        </div>
+      </aside>
     </section>
 
-    <section class="wrap main-grid">
-      <article class="card" id="forms">
-        <h2>AIオフィス・各種書式自動作成</h2>
-        <p>内容だけ入れれば、民願受付書・現場確認依頼・相談票の形に整えます。</p>
+    <section class="wrap grid">
+      <article class="card span-7" id="forms">
+        <h2>書式の自動作成</h2>
+        <p class="desc">内容を入れるだけで、民願受付書・現場確認依頼・相談票の形に整えます。</p>
         <div class="form-row">
-          <textarea id="complaintText">駅前の不法投棄が増えています。清掃と案内板の設置を依頼したいです。</textarea>
-          <button class="primary" type="button" onclick="generateDocument()">書式を作成</button>
+          <textarea id="complaintText" aria-label="相談内容">駅前の不法投棄が増えています。清掃と案内板の設置を依頼したいです。</textarea>
+          <button class="btn primary" type="button" onclick="generateDocument()"><svg class="icon"><use href="#i-file"/></svg>書式を作成</button>
         </div>
-        <div id="formOutput" class="result">ここに書式案が表示されます。</div>
+        <div id="formOutput" class="slip" aria-live="polite"></div>
       </article>
 
-      <article class="card" id="officer">
-        <h2>担当者 찾기</h2>
-        <p>民願の核心は「どの担当者か」。検索語から担当課と電話番号を表示します。</p>
-        <div class="officer" style="margin-top:14px;">
+      <article class="card span-5" id="officer">
+        <h2>担当者を探す</h2>
+        <p class="desc">大事なのは「どの担当者か」。検索語から担当課と電話番号を表示します。</p>
+        <div class="officer">
           <div>
             <div class="officer-name" id="officerName">環境美化課 田中</div>
             <div class="officer-phone" id="officerPhone">直通 062-120-4412</div>
           </div>
-          <button class="primary" type="button" onclick="callOfficer()">電話</button>
+          <button class="btn secondary" type="button" onclick="callOfficer()"><svg class="icon"><use href="#i-phone"/></svg>電話</button>
         </div>
-        <div id="officerReason" class="result">不法投棄・清掃関連のため、環境美化課が一次担当です。</div>
+        <p id="officerReason" class="officer-reason">不法投棄・清掃関連のため、環境美化課が一次担当です。</p>
       </article>
 
-      <article class="card wide">
-        <h2>必要な機能だけを、見やすく</h2>
-        <div class="feature-list">
-          <div class="feature"><strong>🧠 AIオフィス</strong><span>受付、分類、要約、文案作成。</span></div>
-          <div class="feature"><strong>📄 書式自動작성</strong><span>入力内容から行政書式を作成。</span></div>
-          <div class="feature"><strong>🎨 画像生成</strong><span>広報・案内用画像プロンプトを生成。</span></div>
-          <div class="feature"><strong>🔍 돋보기 검색</strong><span>キーワードで担当課を検索。</span></div>
-          <div class="feature"><strong>☎ 電話</strong><span>担当者へすぐ連絡する導線。</span></div>
-          <div class="feature"><strong>🗂 データ統合</strong><span>部署ごとの形式差をAIで統一。</span></div>
-        </div>
+      <article class="card span-12">
+        <h2>できること</h2>
+        <ul class="feature-list">
+          <li class="feature"><svg class="icon"><use href="#i-inbox"/></svg><div><strong>受付と分類</strong><span>受付、分類、要約、文案作成</span></div></li>
+          <li class="feature"><svg class="icon"><use href="#i-file"/></svg><div><strong>書式の自動作成</strong><span>入力内容から行政書式を作成</span></div></li>
+          <li class="feature"><svg class="icon"><use href="#i-image"/></svg><div><strong>案内画像</strong><span>広報・案内用の画像プロンプトを生成</span></div></li>
+          <li class="feature"><svg class="icon"><use href="#i-search"/></svg><div><strong>キーワード検索</strong><span>キーワードで担当課を検索</span></div></li>
+          <li class="feature"><svg class="icon"><use href="#i-phone"/></svg><div><strong>電話</strong><span>担当者へすぐ連絡できる導線</span></div></li>
+          <li class="feature"><svg class="icon"><use href="#i-layers"/></svg><div><strong>データ統合</strong><span>部署ごとの形式の違いをAIで統一</span></div></li>
+        </ul>
       </article>
 
-      <article class="card" id="image">
-        <h2>画像生成デモ</h2>
-        <p>外部AIには接続せず、デモ用の画像生成プロンプトを作ります。</p>
+      <article class="card span-5" id="image">
+        <h2>案内画像のプロンプト</h2>
+        <p class="desc">外部のAIには接続せず、デモ用の画像生成プロンプトを作ります。</p>
         <div class="form-row">
-          <input id="imageTheme" type="text" value="不法投棄防止の市民向け案内" />
-          <button class="primary" type="button" onclick="makeImagePrompt()">プロンプト生成</button>
+          <input id="imageTheme" type="text" aria-label="画像のテーマ" value="不法投棄防止の市民向け案内" />
+          <button class="btn secondary" type="button" onclick="makeImagePrompt()"><svg class="icon"><use href="#i-image"/></svg>プロンプトを作成</button>
         </div>
-        <div id="imageOutput" class="result">画像プロンプトが表示されます。</div>
+        <p id="imageOutput" class="prompt-out" aria-live="polite"></p>
       </article>
 
-      <article class="card" id="data">
+      <article class="card span-7" id="data">
         <h2>部門別行政データ統合</h2>
-        <p>部署ごとに違うCSV・Excel・PDFを、AIが標準項目へ整理する想定です。</p>
+        <p class="desc">部署ごとに違うCSV・Excel・PDFを、AIが標準項目へ整理する想定です。</p>
         <table class="data-table" aria-label="行政データ統合例">
-          <thead><tr><th>入力元</th><th>形式</th><th>AI統合後</th></tr></thead>
+          <thead><tr><th>入力元</th><th>形式</th><th>統合後の標準項目</th></tr></thead>
           <tbody>
-            <tr><td>環境課</td><td>PDF</td><td>民願分類・住所</td></tr>
-            <tr><td>道路課</td><td>Excel</td><td>担当課・緊急度</td></tr>
-            <tr><td>福祉課</td><td>CSV</td><td>申請者・処理期限</td></tr>
+            <tr><td>環境課</td><td><span class="tag">PDF</span></td><td>民願分類・住所</td></tr>
+            <tr><td>道路課</td><td><span class="tag">Excel</span></td><td>担当課・緊急度</td></tr>
+            <tr><td>福祉課</td><td><span class="tag">CSV</span></td><td>申請者・処理期限</td></tr>
           </tbody>
         </table>
       </article>
     </section>
   </main>
 
-  <footer>まちAIオフィス デモ · シンプルな行政AI体験</footer>
+  <footer><div class="wrap">まちAIオフィス デモ · シンプルな行政AI体験</div></footer>
 
   <script>
     const departments = [
-      { keys: ["道路", "歩道", "舗装", "街灯"], name: "道路管理課 佐藤", phone: "062-120-3301", reason: "道路・歩道・街灯関連のため、道路管理課が一次担当です。" },
-      { keys: ["ゴミ", "不法投棄", "清掃", "環境"], name: "環境美化課 田中", phone: "062-120-4412", reason: "不法投棄・清掃関連のため、環境美化課が一次担当です。" },
-      { keys: ["補助金", "創業", "商店", "産業"], name: "地域経済課 山本", phone: "062-120-5520", reason: "補助金・産業支援関連のため、地域経済課が一次担当です。" },
-      { keys: ["福祉", "高齢者", "障害", "介護"], name: "福祉支援課 鈴木", phone: "062-120-6615", reason: "高齢者・福祉相談関連のため、福祉支援課が一次担当です。" }
+      { keys: ["道路", "歩道", "舗装", "街灯"], dept: "道路管理課", person: "佐藤", phone: "062-120-3301", reason: "道路・歩道・街灯関連のため、道路管理課が一次担当です。" },
+      { keys: ["ゴミ", "不法投棄", "清掃", "環境"], dept: "環境美化課", person: "田中", phone: "062-120-4412", reason: "不法投棄・清掃関連のため、環境美化課が一次担当です。" },
+      { keys: ["補助金", "創業", "商店", "産業"], dept: "地域経済課", person: "山本", phone: "062-120-5520", reason: "補助金・産業支援関連のため、地域経済課が一次担当です。" },
+      { keys: ["福祉", "高齢者", "障害", "介護"], dept: "福祉支援課", person: "鈴木", phone: "062-120-6615", reason: "高齢者・福祉相談関連のため、福祉支援課が一次担当です。" }
     ];
+
+    const $ = id => document.getElementById(id);
+    const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let ticketNo = 412;
+
+    const now = new Date();
+    const reiwa = now.getFullYear() - 2018;
+    const dateLong = `令和${reiwa}年${now.getMonth() + 1}月${now.getDate()}日`;
+    const dateShort = `${reiwa}.${now.getMonth() + 1}.${now.getDate()}`;
 
     function matchDepartment(text) {
       return departments.find(dep => dep.keys.some(key => text.includes(key))) || departments[1];
     }
 
+    function stampHTML(dep, cls = "") {
+      return `<div class="stamp ${cls}"><span>受付</span><strong>${dep.dept.replace("課", "")}</strong><span>${dateShort}</span></div>`;
+    }
+
     function updateOfficer(dep) {
-      document.getElementById("officerName").textContent = dep.name;
-      document.getElementById("officerPhone").textContent = `直通 ${dep.phone}`;
-      document.getElementById("officerReason").textContent = dep.reason;
+      $("officerName").textContent = `${dep.dept} ${dep.person}`;
+      $("officerPhone").textContent = `直通 ${dep.phone}`;
+      $("officerReason").textContent = dep.reason;
+
+      ticketNo += 1;
+      $("tNo").textContent = String(ticketNo).padStart(4, "0");
+      $("tDept").textContent = dep.dept;
+      $("tPerson").textContent = dep.person;
+      $("tTel").textContent = dep.phone;
+      $("tReason").textContent = dep.reason;
+      $("tStampDept").textContent = dep.dept.replace("課", "");
+      const stamp = $("tStamp");
+      stamp.classList.remove("pop"); void stamp.offsetWidth; stamp.classList.add("pop");
     }
 
     function generateDocument() {
-      const text = document.getElementById("complaintText").value.trim();
+      const text = $("complaintText").value.trim();
       const dep = matchDepartment(text);
       updateOfficer(dep);
-      document.getElementById("formOutput").textContent = `【民願受付書（案）】\n担当：${dep.name}\n内容：${text}\n処理：受付 → 担当課確認 → 回答期限設定 → 申請者へ通知`;
+      $("formOutput").innerHTML = `
+        <p class="slip-title">民願受付書（案）</p>
+        <dl>
+          <dt>担当</dt><dd>${dep.dept} ${dep.person}</dd>
+          <dt>内容</dt><dd>${esc(text)}</dd>
+          <dt>処理</dt><dd class="steps">受付 → 担当課確認 → 回答期限設定 → 申請者へ通知</dd>
+        </dl>
+        ${stampHTML(dep, "sm")}`;
     }
 
     function findOfficer() {
-      const query = document.getElementById("quickSearch").value || document.getElementById("complaintText").value;
-      const dep = matchDepartment(query);
-      updateOfficer(dep);
-      document.getElementById("formOutput").textContent = `検索結果：${dep.name} / ${dep.phone}\n${dep.reason}`;
+      const query = $("quickSearch").value || $("complaintText").value;
+      updateOfficer(matchDepartment(query));
     }
 
     function callOfficer() {
-      const phone = document.getElementById("officerPhone").textContent.replace(/[^0-9-]/g, "");
+      const phone = $("officerPhone").textContent.replace(/[^0-9-]/g, "");
       alert(`デモ電話：${phone} に接続する想定です。`);
     }
 
     function makeImagePrompt() {
-      const theme = document.getElementById("imageTheme").value.trim();
-      document.getElementById("imageOutput").textContent = `日本の自治体らしいシンプルな広報デザイン。白背景、青のアクセント、やさしいアイコン、テーマ「${theme}」、A4案内ポスター。`;
+      const theme = $("imageTheme").value.trim();
+      $("imageOutput").textContent = `日本の自治体らしいシンプルな広報デザイン。白背景、青のアクセント、やさしいアイコン、テーマ「${theme}」、A4案内ポスター。`;
     }
 
     function setSample(type) {
@@ -426,11 +490,14 @@
         "補助金": "商店街の省エネ設備導入に使える補助金を相談したいです。",
         "福祉": "高齢者の移動支援と介護サービスについて相談したいです。"
       };
-      document.getElementById("quickSearch").value = type;
-      document.getElementById("complaintText").value = sample[type];
+      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.textContent === type));
+      $("quickSearch").value = type;
+      $("complaintText").value = sample[type];
       generateDocument();
     }
 
+    $("tDate").textContent = dateLong;
+    $("tStampDate").textContent = dateShort;
     generateDocument();
     makeImagePrompt();
   </script>
