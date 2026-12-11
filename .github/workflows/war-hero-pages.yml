@@ -1,4 +1,4 @@
-# 전쟁히어로를 GitHub Pages 로 배포한다 → https://kimeundo.github.io/SPOS/
+# 전쟁히어로를 GitHub Pages 로 배포한다 → https://aidopro.github.io/SPOS/
 # 처음 한 번: 저장소 Settings → Pages → Build and deployment → Source 를 "GitHub Actions" 로 설정.
 name: 전쟁히어로 배포
 
